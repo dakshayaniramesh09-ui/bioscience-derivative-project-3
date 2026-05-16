@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Animal Husbandry: Kedah-Kelantan Cattle Growth</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <header class="bg-emerald-800 text-white py-8 px-6 shadow-md text-center">
+        <div class="max-w-5xl mx-auto">
+            <span class="bg-emerald-600 text-emerald-100 text-xs font-bold uppercase px-3 py-1 rounded-full">SFH: Animal Husbandry Technology Application</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold mt-2">Modeling Kedah-Kelantan (KK) Cattle Weight Gain</h1>
+            <p class="text-emerald-200 mt-2 text-sm md:text-base max-w-2xl mx-auto">
+                Understanding precision livestock management in Malaysia by applying mathematical derivatives to biological growth phases.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <section class="lg:col-span-1 space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <h2 class="text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                    🐖 The Bioscience Problem
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    In Malaysian beef production, optimizing feeding regimes for indigenous <strong>Kedah-Kelantan (KK) cattle</strong> is vital. Livestock managers must identify the exact period when an animal's daily weight gain peaks (the inflection point). 
+                </p>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Once the rate of weight gain ($f'(x)$) starts to drop significantly, keeping the animal on high-energy feed yields diminishing economic returns.
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                    <span class="text-xs font-semibold text-slate-500 block mb-1">Data Model Source Reference:</span>
+                    <a href="https://www.mardi.gov.my" target="_blank" class="text-xs text-emerald-600 hover:underline block font-mono">MARDI J. Trop. Agric. and Fd. Sc. (Cattle Growth Curves)</a>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 space-y-4">
+                <h2 class="text-xl font-bold text-emerald-800 flex items-center gap-2">
+                    📐 Mathematical Modeling
+                </h2>
+                <p class="text-xs text-slate-500">
+                    Using a realistic sigmoidal growth function to represent weight ($W$ in kg) against time ($t$ in months):
+                </p>
+
+                <div class="bg-slate-50 p-3 rounded-lg border-l-4 border-emerald-500">
+                    <span class="text-xs font-bold text-slate-500 block uppercase">Growth Function $f(x)$</span>
+                    <div class="text-sm font-mono font-bold text-emerald-800 mt-1">
+                        f(x) = 280 / (1 + 8.3 * e^(-0.14x))
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Models birth weight ~30kg matching a mature target weight asymptote of 280kg.</p>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-lg border-l-4 border-amber-500">
+                    <span class="text-xs font-bold text-slate-500 block uppercase">Instantaneous Growth Rate $f'(x)$</span>
+                    <div class="text-sm font-mono font-bold text-amber-800 mt-1 leading-snug">
+                        f'(x) = [325.36 * e^(-0.14x)] / [1 + 8.3 * e^(-0.14x)]²
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Derived using the quotient and chain rules. Represents the exact rate of weight gain in <strong>kg/month</strong> at month $x$.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">KK Cattle Growth Dynamics Over 36 Months</h2>
+                        <p class="text-xs text-slate-500">Click anywhere inside the chart plot area to evaluate the derivative at that month.</p>
+                    </div>
+                    <button id="resetAnim" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer self-start sm:self-center">
+                        Replay Animation
+                    </button>
+                </div>
+
+                <div class="relative w-full h-[320px] md:h-[400px]">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <div id="dashboardSection" class="bg-gradient-to-br from-slate-800 to-slate-950 text-white p-6 rounded-2xl shadow-md transition-all duration-300 opacity-60">
+                <div id="promptInstructions" class="text-center py-6 block">
+                    <p class="text-sm text-slate-400 animate-pulse">💡 Click on any point on the graph above to dynamically compute the rate of change using calculus!</p>
+                </div>
+
+                <div id="calcContent" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-700">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Selected Animal Age</span>
+                            <div class="text-2xl font-black"><span id="outAge">-</span> Months</div>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Calculated Mass $f(x)$</span>
+                            <div class="text-2xl font-black"><span id="outWeight">-</span> kg</div>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Growth Velocity $f'(x)$</span>
+                            <div class="text-2xl font-black text-amber-400"><span id="outRate">-</span> kg/month</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">👨‍🌾 Layman's Technology Translation:</h4>
+                        <p id="laymanText" class="text-sm text-slate-200 leading-relaxed bg-slate-900/50 p-3 rounded-lg border border-slate-800 italic">
+                            Select a point to run bioscience diagnostic analysis.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="text-center text-xs text-slate-400 py-8 border-t border-slate-200 mt-12">
+        Developed for Animal Husbandry Tech Modules • Integrating Calculus with Biological Systems • Built using Chart.js & Tailwind CSS
+    </footer>
+
+    <script>
+        // Setup raw arrays representing 36 months of cattle lifespan
+        const months = Array.from({length: 37}, (_, i) => i);
+        
+        // Biological Constants derived for KK Cattle standard growth pattern
+        const L = 280;    // Mature weight ceiling (Asymptote)
+        const k = 0.14;   // Growth velocity coefficient
+        const x0 = 15.1;  // Time value at curve inflection point (max growth rate point)
+
+        // Mathematical Function f(x) = 280 / (1 + 8.3 * e^(-0.14x))
+        function f(x) {
+            return L / (1 + 8.3 * Math.exp(-k * x));
+        }
+
+        // Exact First Derivative f'(x) 
+        function f_prime(x) {
+            const expTerm = Math.exp(-k * x);
+            const numerator = L * 8.3 * k * expTerm;
+            const denominator = Math.pow(1 + 8.3 * expTerm, 2);
+            return numerator / denominator;
+        }
+
+        // Calculate analytical array coordinates for structural rendering
+        const weightData = months.map(x => f(x).toFixed(1));
+        const rateData = months.map(x => f_prime(x).toFixed(2));
+
+        // Get Context & Setup Chart.js object instance
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        let growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        label: 'Cattle Mass: f(x) [kg]',
+                        data: weightData,
+                        borderColor: '#065f46', // Emerald 800
+                        backgroundColor: 'rgba(6, 95, 70, 0.05)',
+                        borderWidth: 3,
+                        yAxisID: 'yMass',
+                        tension: 0.2,
+                        fill: true
+                    },
+                    {
+                        label: "Growth Velocity: f'(x) [kg/month]",
+                        data: rateData,
+                        borderColor: '#d97706', // Amber 600
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        yAxisID: 'yRate',
+                        tension: 0.2,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { weight: 'bold', size: 11 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            footer: () => '💡 Click graph to lock calculation values!'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2200,
+                    easing: 'easeOutQuart'
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Animal Age (Months Since Birth)',
+                            color: '#1e293b',
+                            font: { weight: 'bold' }
+                        },
+                        grid: { color: '#f1f5f9' }
+                    },
+                    yMass: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Total Weight Metrics (kg)',
+                            color: '#065f46',
+                            font: { weight: 'bold' }
+                        },
+                        min: 0,
+                        max: 300,
+                        grid: { color: '#e2e8f0' }
+                    },
+                    yRate: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Rate of Change: f\'(x) (kg/Month)',
+                            color: '#d97706',
+                            font: { weight: 'bold' }
+                        },
+                        min: 0,
+                        max: 12,
+                        grid: { drawOnChartArea: false } // Avoid cluttering
+                    }
+                },
+                onClick: (e) => {
+                    //
